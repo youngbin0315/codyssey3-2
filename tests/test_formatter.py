@@ -27,6 +27,17 @@ class SafeModeTest(unittest.TestCase):
         self.assertNotIn("a@b.com", text)
         self.assertTrue(counts)
 
+    def test_code_identifiers_are_not_masked(self):
+        code = 'def f(api_key: str, model: str):\n    api_key = get_api_key()\n    h = {"x-api-key": api_key}'
+        text, counts = safe_mode.mask_text(code)
+        self.assertEqual(text, code)
+        self.assertFalse(counts)
+
+    def test_secret_literals_are_masked(self):
+        text, counts = safe_mode.mask_text('password = "hunter2hunter2"\nAPI_KEY=abcdef123456789')
+        self.assertNotIn("hunter2", text)
+        self.assertNotIn("abcdef123456789", text)
+
     def test_limits(self):
         diff = "".join(f"diff --git a/f{i}.py b/f{i}.py\n+line\n" for i in range(20))
         out, rep = safe_mode.apply_safe_mode(diff, max_files=3, max_lines=200)
