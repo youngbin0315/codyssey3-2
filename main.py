@@ -86,7 +86,7 @@ def run(args: argparse.Namespace) -> int:
 
     # 3) AI API 호출 (1회)
     api_key = ai_client.get_api_key()
-    info("AI API 요청 중...")
+    info(f"AI API 요청 중... ({ai_client.describe_endpoint()}, 모델: {args.model})")
     raw, stop_reason = ai_client.generate(
         system, user,
         api_key=api_key, model=args.model,

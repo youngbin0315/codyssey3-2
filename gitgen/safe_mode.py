@@ -15,7 +15,10 @@ MASK_RULES: list[tuple[str, re.Pattern, str]] = [
     ("github-token", re.compile(r"\bgh[pousr]_[A-Za-z0-9]{20,}"), "[MASKED_GITHUB_TOKEN]"),
     ("aws-access-key", re.compile(r"\bAKIA[0-9A-Z]{16}\b"), "[MASKED_AWS_KEY]"),
     ("bearer-token", re.compile(r"(?i)\bBearer\s+[A-Za-z0-9._\-]{16,}"), "Bearer [MASKED_TOKEN]"),
-    ("key=value secret", re.compile(r"""(?i)\b(api[_-]?key|secret|token|passwd|password)\b(\s*[:=]\s*)(['"]?)[^\s'",]+\3"""), r"\1\2[MASKED_SECRET]"),
+    # 따옴표로 감싼 비밀값 리터럴만 마스킹한다. (api_key: str 같은 코드 식별자는 건드리지 않음)
+    ("key=value secret", re.compile(r"""(?i)\b(api[_-]?key|secret|token|passwd|password)(["']?\s*[:=]\s*)(["'])[^"'\s]{6,}\3"""), r"\1\2\3[MASKED_SECRET]\3"),
+    # .env 스타일: API_KEY=abcdef123456 (따옴표 없음, 대문자 변수명)
+    ("env-style secret", re.compile(r"""(?m)^([+\- ]?\s*(?:export\s+)?[A-Z0-9_]*(?:API_?KEY|SECRET|TOKEN|PASSWORD|PASSWD)[A-Z0-9_]*\s*=\s*)[^\s"'#]{8,}"""), r"\1[MASKED_SECRET]"),
     ("email", re.compile(r"\b[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}\b"), "[MASKED_EMAIL]"),
     ("phone-kr", re.compile(r"\b01[016789][-\s]?\d{3,4}[-\s]?\d{4}\b"), "[MASKED_PHONE]"),
 ]
